@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Monitoreo BME680 - ESP32 Firebase</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #eef2f7;
+      color: #222;
+    }
+
+    header {
+      background: #003366;
+      color: white;
+      text-align: center;
+      padding: 22px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 26px;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      font-size: 15px;
+    }
+
+    .contenedor {
+      width: 94%;
+      max-width: 1250px;
+      margin: 25px auto;
+    }
+
+    .estado-general {
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+      font-size: 17px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+      border-top: 8px solid #0066cc;
+    }
+
+    .card h2 {
+      text-align: center;
+      color: #003366;
+      margin-top: 0;
+    }
+
+    .dato {
+      background: #f4f7fb;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-size: 17px;
+      overflow: hidden;
+    }
+
+    .valor {
+      font-weight: bold;
+      color: #0066cc;
+      float: right;
+    }
+
+    .online {
+      color: green;
+      font-weight: bold;
+    }
+
+    .offline {
+      color: red;
+      font-weight: bold;
+    }
+
+    .esperando {
+      color: #d48a00;
+      font-weight: bold;
+    }
+
+    .historial {
+      margin-top: 25px;
+      background: white;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+      border-top: 8px solid #003366;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 760px;
+    }
+
+    th {
+      background: #003366;
+      color: white;
+      padding: 10px;
+    }
+
+    td {
+      padding: 9px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+
+    tr:nth-child(even) {
+      background: #f4f7fb;
+    }
+
+    footer {
+      text-align: center;
+      color: #555;
+      margin: 35px 0;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Monitoreo Ambiental BME680 con ESP32</h1>
+  <p>ESP-NOW + Firebase Firestore + Página Web</p>
+</header>
+
+<div class="contenedor">
+
+  <div class="estado-general">
+    Estado Firebase:
+    <span id="estadoFirebase" class="esperando">Conectando...</span>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <h2>Sensor 1</h2>
+      <div class="dato">Estado: <span id="estado1" class="esperando">Esperando</span></div>
+      <div class="dato">Temperatura: <span id="temp1" class="valor">--</span></div>
+      <div class="dato">Humedad: <span id="hum1" class="valor">--</span></div>
+      <div class="dato">Presión: <span id="pres1" class="valor">--</span></div>
+      <div class="dato">Gas: <span id="gas1" class="valor">--</span></div>
+      <div class="dato">Contador: <span id="cont1" class="valor">--</span></div>
+      <div class="dato">Fecha: <span id="fecha1" class="valor">--</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Sensor 2</h2>
+      <div class="dato">Estado: <span id="estado2" class="esperando">Esperando</span></div>
+      <div class="dato">Temperatura: <span id="temp2" class="valor">--</span></div>
+      <div class="dato">Humedad: <span id="hum2" class="valor">--</span></div>
+      <div class="dato">Presión: <span id="pres2" class="valor">--</span></div>
+      <div class="dato">Gas: <span id="gas2" class="valor">--</span></div>
+      <div class="dato">Contador: <span id="cont2" class="valor">--</span></div>
+      <div class="dato">Fecha: <span id="fecha2" class="valor">--</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Sensor 3</h2>
+      <div class="dato">Estado: <span id="estado3" class="esperando">Esperando</span></div>
+      <div class="dato">Temperatura: <span id="temp3" class="valor">--</span></div>
+      <div class="dato">Humedad: <span id="hum3" class="valor">--</span></div>
+      <div class="dato">Presión: <span id="pres3" class="valor">--</span></div>
+      <div class="dato">Gas: <span id="gas3" class="valor">--</span></div>
+      <div class="dato">Contador: <span id="cont3" class="valor">--</span></div>
+      <div class="dato">Fecha: <span id="fecha3" class="valor">--</span></div>
+    </div>
+
+  </div>
+
+  <div class="historial">
+    <h2>Datos recibidos seguidos</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Sensor</th>
+          <th>Temperatura °C</th>
+          <th>Humedad %</th>
+          <th>Presión hPa</th>
+          <th>Gas KΩ</th>
+          <th>Contador</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+
+      <tbody id="tablaHistorial">
+        <tr>
+          <td colspan="7">Esperando datos...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    Universidad Militar Nueva Granada - ESP32 + BME680 + Firebase Firestore
+  </footer>
+
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    onSnapshot,
+    collection,
+    query,
+    orderBy,
+    limit
+  } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+  // ======================================================
+  // CONFIGURACION FIREBASE
+  // ======================================================
+  const firebaseConfig = {
+    apiKey: "PEGA_AQUI_TU_API_KEY",
+    projectId: "gestioninm-pbifs8"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  document.getElementById("estadoFirebase").innerText = "Conectado";
+  document.getElementById("estadoFirebase").className = "online";
+
+  // ======================================================
+  // ESCUCHAR DATOS ACTUALES sensor_1, sensor_2, sensor_3
+  // ======================================================
+  escucharSensor(1);
+  escucharSensor(2);
+  escucharSensor(3);
+
+  function escucharSensor(id) {
+    const referencia = doc(db, "sensores_bme680", "sensor_" + id);
+
+    onSnapshot(referencia, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+
+        document.getElementById("estado" + id).innerText = "Online";
+        document.getElementById("estado" + id).className = "online";
+
+        document.getElementById("temp" + id).innerText =
+          data.temperatura !== undefined ? data.temperatura.toFixed(2) + " °C" : "--";
+
+        document.getElementById("hum" + id).innerText =
+          data.humedad !== undefined ? data.humedad.toFixed(2) + " %" : "--";
+
+        document.getElementById("pres" + id).innerText =
+          data.presion_hPa !== undefined ? data.presion_hPa.toFixed(2) + " hPa" : "--";
+
+        document.getElementById("gas" + id).innerText =
+          data.gas_kohms !== undefined ? data.gas_kohms.toFixed(2) + " KΩ" : "--";
+
+        document.getElementById("cont" + id).innerText =
+          data.contador !== undefined ? data.contador : "--";
+
+        if (data.fecha !== undefined && data.fecha.toDate) {
+          document.getElementById("fecha" + id).innerText =
+            data.fecha.toDate().toLocaleString();
+        } else {
+          document.getElementById("fecha" + id).innerText = "Sin fecha";
+        }
+
+      } else {
+        document.getElementById("estado" + id).innerText = "Sin datos";
+        document.getElementById("estado" + id).className = "esperando";
+      }
+
+    }, (error) => {
+      console.error("Error leyendo sensor " + id, error);
+      document.getElementById("estadoFirebase").innerText = "Error leyendo Firebase";
+      document.getElementById("estadoFirebase").className = "offline";
+    });
+  }
+
+  // ======================================================
+  // ESCUCHAR HISTORIAL
+  // ======================================================
+  const qHistorial = query(
+    collection(db, "sensores_bme680_historial"),
+    orderBy("fechaMillis", "desc"),
+    limit(50)
+  );
+
+  onSnapshot(qHistorial, (snapshot) => {
+    const tabla = document.getElementById("tablaHistorial");
+    tabla.innerHTML = "";
+
+    if (snapshot.empty) {
+      tabla.innerHTML = `
+        <tr>
+          <td colspan="7">Esperando datos...</td>
+        </tr>
+      `;
+      return;
+    }
+
+    snapshot.forEach((docSnap) => {
+      const data = docSnap.data();
+
+      let fechaTexto = "Sin fecha";
+
+      if (data.fecha !== undefined && data.fecha.toDate) {
+        fechaTexto = data.fecha.toDate().toLocaleString();
+      }
+
+      tabla.innerHTML += `
+        <tr>
+          <td>${data.sensorId ?? "--"}</td>
+          <td>${data.temperatura !== undefined ? data.temperatura.toFixed(2) : "--"}</td>
+          <td>${data.humedad !== undefined ? data.humedad.toFixed(2) : "--"}</td>
+          <td>${data.presion_hPa !== undefined ? data.presion_hPa.toFixed(2) : "--"}</td>
+          <td>${data.gas_kohms !== undefined ? data.gas_kohms.toFixed(2) : "--"}</td>
+          <td>${data.contador ?? "--"}</td>
+          <td>${fechaTexto}</td>
+        </tr>
+      `;
+    });
+
+  }, (error) => {
+    console.error("Error leyendo historial", error);
+    document.getElementById("estadoFirebase").innerText = "Error leyendo historial";
+    document.getElementById("estadoFirebase").className = "offline";
+  });
+</script>
+
+</body>
+</html>
