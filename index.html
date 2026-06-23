@@ -32,7 +32,7 @@
 
     .contenedor {
       width: 94%;
-      max-width: 1300px;
+      max-width: 1350px;
       margin: 25px auto;
     }
 
@@ -64,7 +64,6 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 16px;
-      align-items: center;
       margin-top: 20px;
     }
 
@@ -126,6 +125,42 @@
       color: #666;
     }
 
+    .acciones {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 25px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn {
+      background: #003366;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .btn:hover {
+      background: #0066cc;
+    }
+
+    .btn-secundario {
+      background: #0b6b35;
+    }
+
+    .btn-secundario:hover {
+      background: #15924d;
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -176,6 +211,95 @@
       font-weight: bold;
     }
 
+    .kpi-sensores {
+      margin-top: 25px;
+      background: white;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+      border-top: 8px solid #0066cc;
+    }
+
+    .kpi-sensores h2 {
+      text-align: center;
+      color: #003366;
+      margin-top: 0;
+    }
+
+    .sensor-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+    }
+
+    .sensor-kpi-card {
+      border-radius: 16px;
+      background: #f8fbff;
+      border: 1px solid #d8e6f5;
+      padding: 20px;
+    }
+
+    .sensor-kpi-card h3 {
+      text-align: center;
+      color: #003366;
+      margin-top: 0;
+      font-size: 22px;
+    }
+
+    .sensor-status {
+      text-align: center;
+      margin-bottom: 14px;
+      font-size: 16px;
+    }
+
+    .kpi-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-mini {
+      background: white;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      border-left: 6px solid #0066cc;
+    }
+
+    .kpi-mini h4 {
+      margin: 0;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .kpi-mini .numero {
+      margin-top: 6px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #003366;
+    }
+
+    .kpi-mini .detalle {
+      margin-top: 5px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .semaforo-verde {
+      color: green;
+      font-weight: bold;
+    }
+
+    .semaforo-amarillo {
+      color: #d48a00;
+      font-weight: bold;
+    }
+
+    .semaforo-rojo {
+      color: red;
+      font-weight: bold;
+    }
+
     .historial {
       margin-top: 25px;
       background: white;
@@ -196,7 +320,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 14px;
-      min-width: 760px;
+      min-width: 850px;
     }
 
     th {
@@ -228,7 +352,7 @@
 
 <header>
   <h1>Monitoreo Ambiental BME680 con ESP32</h1>
-  <p>ESP-NOW + Firebase Firestore + Dashboard Web con Pipeline y KPI</p>
+  <p>ESP-NOW + Firebase Firestore + Dashboard Web con KPI y descarga CSV</p>
 </header>
 
 <div class="contenedor">
@@ -238,52 +362,49 @@
     <span id="estadoFirebase" class="esperando">Conectando...</span>
   </div>
 
-  <!-- ===================================================== -->
-  <!-- PIPELINE -->
-  <!-- ===================================================== -->
   <section class="pipeline">
     <h2>Pipeline del Sistema IoT</h2>
 
     <div class="pipeline-grid">
-
       <div class="pipeline-step">
         <div class="icono">🌡️</div>
-        <h3>Sensores BME680</h3>
-        <p>Capturan temperatura, humedad, presión y gas.</p>
+        <h3>BME680</h3>
+        <p>Captura temperatura, humedad, presión y gas.</p>
       </div>
 
       <div class="pipeline-step">
         <div class="icono">📡</div>
         <h3>ESP32 Emisores</h3>
-        <p>3 nodos envían datos mediante ESP-NOW.</p>
+        <p>Tres nodos transmiten datos ambientales.</p>
+      </div>
+
+      <div class="pipeline-step">
+        <div class="icono">🔁</div>
+        <h3>ESP-NOW</h3>
+        <p>Comunicación inalámbrica entre ESP32.</p>
       </div>
 
       <div class="pipeline-step">
         <div class="icono">🛰️</div>
         <h3>ESP32 Receptor</h3>
-        <p>Recibe, procesa y prepara los datos.</p>
+        <p>Centraliza y envía la información.</p>
       </div>
 
       <div class="pipeline-step">
         <div class="icono">☁️</div>
         <h3>Firestore</h3>
-        <p>Almacena datos actuales e históricos.</p>
+        <p>Guarda datos actuales e históricos.</p>
       </div>
 
       <div class="pipeline-step">
         <div class="icono">📊</div>
-        <h3>Dashboard Web</h3>
-        <p>Visualiza KPI, sensores y registros.</p>
+        <h3>Dashboard</h3>
+        <p>Visualiza KPI, historial y descarga CSV.</p>
       </div>
-
     </div>
   </section>
 
-  <!-- ===================================================== -->
-  <!-- KPI -->
-  <!-- ===================================================== -->
   <section class="kpi-grid">
-
     <div class="kpi-card">
       <h3>Sensores activos</h3>
       <div id="kpiSensoresActivos" class="kpi-valor">0/3</div>
@@ -299,19 +420,19 @@
     <div class="kpi-card">
       <h3>Temperatura promedio</h3>
       <div id="kpiTempProm" class="kpi-valor">--</div>
-      <div class="kpi-detalle">Promedio de últimos registros</div>
+      <div class="kpi-detalle">Promedio de registros históricos</div>
     </div>
 
     <div class="kpi-card">
       <h3>Humedad promedio</h3>
       <div id="kpiHumProm" class="kpi-valor">--</div>
-      <div class="kpi-detalle">Promedio de últimos registros</div>
+      <div class="kpi-detalle">Promedio de humedad relativa</div>
     </div>
 
     <div class="kpi-card">
       <h3>Gas promedio</h3>
       <div id="kpiGasProm" class="kpi-valor">--</div>
-      <div class="kpi-detalle">Promedio de resistencia de gas</div>
+      <div class="kpi-detalle">Resistencia de gas BME680</div>
     </div>
 
     <div class="kpi-card">
@@ -319,14 +440,14 @@
       <div id="kpiUltimaActualizacion" class="kpi-valor">--</div>
       <div class="kpi-detalle">Dato más reciente recibido</div>
     </div>
-
   </section>
 
-  <!-- ===================================================== -->
-  <!-- TARJETAS DE SENSORES -->
-  <!-- ===================================================== -->
-  <div class="grid">
+  <section class="acciones">
+    <button class="btn" id="btnDescargarHistorial">Descargar historial CSV</button>
+    <button class="btn btn-secundario" id="btnDescargarActuales">Descargar datos actuales CSV</button>
+  </section>
 
+  <div class="grid">
     <div class="card">
       <h2>Sensor 1</h2>
       <div class="dato">Estado: <span id="estado1" class="esperando">Esperando</span></div>
@@ -359,12 +480,18 @@
       <div class="dato">Contador: <span id="cont3" class="valor">--</span></div>
       <div class="dato">Fecha: <span id="fecha3" class="valor">--</span></div>
     </div>
-
   </div>
 
-  <!-- ===================================================== -->
-  <!-- HISTORIAL -->
-  <!-- ===================================================== -->
+  <section class="kpi-sensores">
+    <h2>KPI Profesionales por Sensor</h2>
+
+    <div id="kpiPorSensor" class="sensor-kpi-grid">
+      <div class="sensor-kpi-card">
+        <h3>Cargando KPI...</h3>
+      </div>
+    </div>
+  </section>
+
   <div class="historial">
     <h2>Datos recibidos seguidos</h2>
 
@@ -378,19 +505,20 @@
           <th>Gas KΩ</th>
           <th>Contador</th>
           <th>Fecha</th>
+          <th>FechaMillis</th>
         </tr>
       </thead>
 
       <tbody id="tablaHistorial">
         <tr>
-          <td colspan="7">Esperando datos...</td>
+          <td colspan="8">Esperando datos...</td>
         </tr>
       </tbody>
     </table>
   </div>
 
   <footer>
-    Universidad Militar Nueva Granada - ESP32 + BME680 + Firebase Firestore
+     ESP32 + BME680 + Firebase Firestore
   </footer>
 
 </div>
@@ -407,11 +535,9 @@
     limit
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-  // ======================================================
-  // CONFIGURACION FIREBASE
-  // ======================================================
   const firebaseConfig = {
     apiKey: "AIzaSyBRo5lnnvNQv6kqjMXfFXFMP5qnxhsO7TA",
+    authDomain: "gestioninm-pbifs8.firebaseapp.com",
     projectId: "gestioninm-pbifs8"
   };
 
@@ -424,12 +550,126 @@
     3: null
   };
 
+  let datosHistorialGlobal = [];
+
   document.getElementById("estadoFirebase").innerText = "Conectado";
   document.getElementById("estadoFirebase").className = "online";
 
-  // ======================================================
-  // FUNCIONES KPI
-  // ======================================================
+  function formatoNumero(valor, decimales = 2) {
+    if (valor === undefined || valor === null || isNaN(valor)) {
+      return "--";
+    }
+
+    return Number(valor).toFixed(decimales);
+  }
+
+  function calcularPromedio(lista, campo) {
+    const valores = lista
+      .map(item => item[campo])
+      .filter(valor => valor !== undefined && valor !== null && !isNaN(valor));
+
+    if (valores.length === 0) return null;
+
+    const suma = valores.reduce((a, b) => a + b, 0);
+    return suma / valores.length;
+  }
+
+  function calcularMinimo(lista, campo) {
+    const valores = lista
+      .map(item => item[campo])
+      .filter(valor => valor !== undefined && valor !== null && !isNaN(valor));
+
+    if (valores.length === 0) return null;
+
+    return Math.min(...valores);
+  }
+
+  function calcularMaximo(lista, campo) {
+    const valores = lista
+      .map(item => item[campo])
+      .filter(valor => valor !== undefined && valor !== null && !isNaN(valor));
+
+    if (valores.length === 0) return null;
+
+    return Math.max(...valores);
+  }
+
+  function obtenerFechaTexto(data) {
+    if (data && data.fecha !== undefined && data.fecha.toDate) {
+      return data.fecha.toDate().toLocaleString();
+    }
+
+    return "Sin fecha";
+  }
+
+  function obtenerFechaArchivo() {
+    const ahora = new Date();
+    const y = ahora.getFullYear();
+    const m = String(ahora.getMonth() + 1).padStart(2, "0");
+    const d = String(ahora.getDate()).padStart(2, "0");
+    const h = String(ahora.getHours()).padStart(2, "0");
+    const min = String(ahora.getMinutes()).padStart(2, "0");
+    const s = String(ahora.getSeconds()).padStart(2, "0");
+
+    return `${y}${m}${d}_${h}${min}${s}`;
+  }
+
+  function clasificarTemperatura(valor) {
+    if (valor === undefined || valor === null) return ["Sin dato", "semaforo-amarillo"];
+
+    if (valor >= 18 && valor <= 30) {
+      return ["Normal", "semaforo-verde"];
+    }
+
+    if ((valor >= 15 && valor < 18) || (valor > 30 && valor <= 34)) {
+      return ["Atención", "semaforo-amarillo"];
+    }
+
+    return ["Crítico", "semaforo-rojo"];
+  }
+
+  function clasificarHumedad(valor) {
+    if (valor === undefined || valor === null) return ["Sin dato", "semaforo-amarillo"];
+
+    if (valor >= 30 && valor <= 70) {
+      return ["Normal", "semaforo-verde"];
+    }
+
+    if ((valor >= 20 && valor < 30) || (valor > 70 && valor <= 80)) {
+      return ["Atención", "semaforo-amarillo"];
+    }
+
+    return ["Crítico", "semaforo-rojo"];
+  }
+
+  function clasificarPresion(valor) {
+    if (valor === undefined || valor === null) return ["Sin dato", "semaforo-amarillo"];
+
+    if (valor >= 700 && valor <= 800) {
+      return ["Esperada en altura", "semaforo-verde"];
+    }
+
+    if ((valor >= 650 && valor < 700) || (valor > 800 && valor <= 850)) {
+      return ["Revisar", "semaforo-amarillo"];
+    }
+
+    return ["Fuera de rango", "semaforo-rojo"];
+  }
+
+  function clasificarGas(valor) {
+    if (valor === undefined || valor === null) return ["Sin dato", "semaforo-amarillo"];
+
+    if (valor >= 50) {
+      return ["Aire estable", "semaforo-verde"];
+    }
+
+    if (valor >= 20 && valor < 50) {
+      return ["Atención", "semaforo-amarillo"];
+    }
+
+    return ["Aire cargado", "semaforo-rojo"];
+  }
+
   function actualizarKpiSensores() {
     let activos = 0;
 
@@ -455,34 +695,18 @@
       return;
     }
 
-    let sumaTemp = 0;
-    let sumaHum = 0;
-    let sumaGas = 0;
-    let contadorValidos = 0;
+    const tempProm = calcularPromedio(datosHistorial, "temperatura");
+    const humProm = calcularPromedio(datosHistorial, "humedad");
+    const gasProm = calcularPromedio(datosHistorial, "gas_kohms");
 
-    datosHistorial.forEach(item => {
-      if (
-        item.temperatura !== undefined &&
-        item.humedad !== undefined &&
-        item.gas_kohms !== undefined
-      ) {
-        sumaTemp += item.temperatura;
-        sumaHum += item.humedad;
-        sumaGas += item.gas_kohms;
-        contadorValidos++;
-      }
-    });
+    document.getElementById("kpiTempProm").innerText =
+      formatoNumero(tempProm) + " °C";
 
-    if (contadorValidos > 0) {
-      document.getElementById("kpiTempProm").innerText =
-        (sumaTemp / contadorValidos).toFixed(2) + " °C";
+    document.getElementById("kpiHumProm").innerText =
+      formatoNumero(humProm) + " %";
 
-      document.getElementById("kpiHumProm").innerText =
-        (sumaHum / contadorValidos).toFixed(2) + " %";
-
-      document.getElementById("kpiGasProm").innerText =
-        (sumaGas / contadorValidos).toFixed(2) + " KΩ";
-    }
+    document.getElementById("kpiGasProm").innerText =
+      formatoNumero(gasProm) + " KΩ";
 
     const ultimo = datosHistorial[0];
 
@@ -494,12 +718,128 @@
     }
   }
 
-  // ======================================================
-  // ESCUCHAR DATOS ACTUALES sensor_1, sensor_2, sensor_3
-  // ======================================================
-  escucharSensor(1);
-  escucharSensor(2);
-  escucharSensor(3);
+  function actualizarKpiPorSensor(datosHistorial) {
+    const contenedor = document.getElementById("kpiPorSensor");
+    contenedor.innerHTML = "";
+
+    for (let id = 1; id <= 3; id++) {
+      const registrosSensor = datosHistorial.filter(item => Number(item.sensorId) === id);
+      const actual = sensoresActuales[id] || registrosSensor[0] || null;
+
+      if (!actual) {
+        contenedor.innerHTML += `
+          <div class="sensor-kpi-card">
+            <h3>Sensor ${id}</h3>
+            <div class="sensor-status">
+              Estado: <span class="esperando">Esperando datos</span>
+            </div>
+
+            <div class="kpi-mini-grid">
+              <div class="kpi-mini">
+                <h4>Lecturas</h4>
+                <div class="numero">0</div>
+                <div class="detalle">Sin registros recientes</div>
+              </div>
+
+              <div class="kpi-mini">
+                <h4>Última actualización</h4>
+                <div class="numero">--</div>
+                <div class="detalle">Sin fecha disponible</div>
+              </div>
+            </div>
+          </div>
+        `;
+        continue;
+      }
+
+      const tempProm = calcularPromedio(registrosSensor, "temperatura");
+      const humProm = calcularPromedio(registrosSensor, "humedad");
+      const presProm = calcularPromedio(registrosSensor, "presion_hPa");
+      const gasProm = calcularPromedio(registrosSensor, "gas_kohms");
+
+      const tempMin = calcularMinimo(registrosSensor, "temperatura");
+      const tempMax = calcularMaximo(registrosSensor, "temperatura");
+
+      const humMin = calcularMinimo(registrosSensor, "humedad");
+      const humMax = calcularMaximo(registrosSensor, "humedad");
+
+      const gasMin = calcularMinimo(registrosSensor, "gas_kohms");
+      const gasMax = calcularMaximo(registrosSensor, "gas_kohms");
+
+      const [estadoTemp, claseTemp] = clasificarTemperatura(actual.temperatura);
+      const [estadoHum, claseHum] = clasificarHumedad(actual.humedad);
+      const [estadoPres, clasePres] = clasificarPresion(actual.presion_hPa);
+      const [estadoGas, claseGas] = clasificarGas(actual.gas_kohms);
+
+      contenedor.innerHTML += `
+        <div class="sensor-kpi-card">
+          <h3>Sensor ${id}</h3>
+
+          <div class="sensor-status">
+            Estado: <span class="online">Online</span>
+          </div>
+
+          <div class="kpi-mini-grid">
+
+            <div class="kpi-mini">
+              <h4>Temperatura actual</h4>
+              <div class="numero">${formatoNumero(actual.temperatura)} °C</div>
+              <div class="detalle">
+                <span class="${claseTemp}">${estadoTemp}</span>
+                | Prom: ${formatoNumero(tempProm)} °C
+                | Min: ${formatoNumero(tempMin)}
+                | Max: ${formatoNumero(tempMax)}
+              </div>
+            </div>
+
+            <div class="kpi-mini">
+              <h4>Humedad actual</h4>
+              <div class="numero">${formatoNumero(actual.humedad)} %</div>
+              <div class="detalle">
+                <span class="${claseHum}">${estadoHum}</span>
+                | Prom: ${formatoNumero(humProm)} %
+                | Min: ${formatoNumero(humMin)}
+                | Max: ${formatoNumero(humMax)}
+              </div>
+            </div>
+
+            <div class="kpi-mini">
+              <h4>Presión actual</h4>
+              <div class="numero">${formatoNumero(actual.presion_hPa)} hPa</div>
+              <div class="detalle">
+                <span class="${clasePres}">${estadoPres}</span>
+                | Prom: ${formatoNumero(presProm)} hPa
+              </div>
+            </div>
+
+            <div class="kpi-mini">
+              <h4>Gas BME680</h4>
+              <div class="numero">${formatoNumero(actual.gas_kohms)} KΩ</div>
+              <div class="detalle">
+                <span class="${claseGas}">${estadoGas}</span>
+                | Prom: ${formatoNumero(gasProm)} KΩ
+                | Min: ${formatoNumero(gasMin)}
+                | Max: ${formatoNumero(gasMax)}
+              </div>
+            </div>
+
+            <div class="kpi-mini">
+              <h4>Lecturas recientes</h4>
+              <div class="numero">${registrosSensor.length}</div>
+              <div class="detalle">Registros del historial consultado</div>
+            </div>
+
+            <div class="kpi-mini">
+              <h4>Última actualización</h4>
+              <div class="numero" style="font-size:16px;">${obtenerFechaTexto(actual)}</div>
+              <div class="detalle">Último dato recibido por Firestore</div>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+  }
 
   function escucharSensor(id) {
     const referencia = doc(db, "sensores_bme680", "sensor_" + id);
@@ -509,7 +849,9 @@
         const data = snapshot.data();
 
         sensoresActuales[id] = data;
+
         actualizarKpiSensores();
+        actualizarKpiPorSensor(datosHistorialGlobal);
 
         document.getElementById("estado" + id).innerText = "Online";
         document.getElementById("estado" + id).className = "online";
@@ -529,16 +871,13 @@
         document.getElementById("cont" + id).innerText =
           data.contador !== undefined ? data.contador : "--";
 
-        if (data.fecha !== undefined && data.fecha.toDate) {
-          document.getElementById("fecha" + id).innerText =
-            data.fecha.toDate().toLocaleString();
-        } else {
-          document.getElementById("fecha" + id).innerText = "Sin fecha";
-        }
+        document.getElementById("fecha" + id).innerText = obtenerFechaTexto(data);
 
       } else {
         sensoresActuales[id] = null;
+
         actualizarKpiSensores();
+        actualizarKpiPorSensor(datosHistorialGlobal);
 
         document.getElementById("estado" + id).innerText = "Sin datos";
         document.getElementById("estado" + id).className = "esperando";
@@ -551,41 +890,52 @@
     });
   }
 
-  // ======================================================
-  // ESCUCHAR HISTORIAL
-  // ======================================================
+  escucharSensor(1);
+  escucharSensor(2);
+  escucharSensor(3);
+
   const qHistorial = query(
     collection(db, "sensores_bme680_historial"),
     orderBy("fechaMillis", "desc"),
-    limit(50)
+    limit(200)
   );
 
   onSnapshot(qHistorial, (snapshot) => {
     const tabla = document.getElementById("tablaHistorial");
     tabla.innerHTML = "";
 
-    const datosHistorial = [];
+    datosHistorialGlobal = [];
 
     if (snapshot.empty) {
       tabla.innerHTML = `
         <tr>
-          <td colspan="7">Esperando datos...</td>
+          <td colspan="8">Esperando datos...</td>
         </tr>
       `;
 
       actualizarKpiHistorial([]);
+      actualizarKpiPorSensor([]);
       return;
     }
 
     snapshot.forEach((docSnap) => {
       const data = docSnap.data();
-      datosHistorial.push(data);
 
-      let fechaTexto = "Sin fecha";
+      datosHistorialGlobal.push({
+        idDocumento: docSnap.id,
+        sensorId: data.sensorId,
+        temperatura: data.temperatura,
+        humedad: data.humedad,
+        presion_hPa: data.presion_hPa,
+        gas_kohms: data.gas_kohms,
+        contador: data.contador,
+        fecha: data.fecha,
+        fechaMillis: data.fechaMillis,
+        millisEmisor: data.millisEmisor,
+        millisReceptor: data.millisReceptor
+      });
 
-      if (data.fecha !== undefined && data.fecha.toDate) {
-        fechaTexto = data.fecha.toDate().toLocaleString();
-      }
+      const fechaTexto = obtenerFechaTexto(data);
 
       tabla.innerHTML += `
         <tr>
@@ -596,16 +946,161 @@
           <td>${data.gas_kohms !== undefined ? data.gas_kohms.toFixed(2) : "--"}</td>
           <td>${data.contador ?? "--"}</td>
           <td>${fechaTexto}</td>
+          <td>${data.fechaMillis ?? "--"}</td>
         </tr>
       `;
     });
 
-    actualizarKpiHistorial(datosHistorial);
+    actualizarKpiHistorial(datosHistorialGlobal);
+    actualizarKpiPorSensor(datosHistorialGlobal);
 
   }, (error) => {
     console.error("Error leyendo historial", error);
     document.getElementById("estadoFirebase").innerText = "Error leyendo historial";
     document.getElementById("estadoFirebase").className = "offline";
+  });
+
+  function convertirHistorialCSV() {
+    const encabezados = [
+      "idDocumento",
+      "sensorId",
+      "temperatura_C",
+      "humedad_pct",
+      "presion_hPa",
+      "gas_kohms",
+      "contador",
+      "fecha",
+      "fechaMillis",
+      "millisEmisor",
+      "millisReceptor"
+    ];
+
+    const filas = datosHistorialGlobal.map(item => {
+      const fechaTexto = obtenerFechaTexto(item);
+
+      return [
+        item.idDocumento ?? "",
+        item.sensorId ?? "",
+        item.temperatura ?? "",
+        item.humedad ?? "",
+        item.presion_hPa ?? "",
+        item.gas_kohms ?? "",
+        item.contador ?? "",
+        fechaTexto,
+        item.fechaMillis ?? "",
+        item.millisEmisor ?? "",
+        item.millisReceptor ?? ""
+      ];
+    });
+
+    return crearCSV(encabezados, filas);
+  }
+
+  function convertirActualesCSV() {
+    const encabezados = [
+      "sensorId",
+      "temperatura_C",
+      "humedad_pct",
+      "presion_hPa",
+      "gas_kohms",
+      "contador",
+      "fecha",
+      "millisEmisor",
+      "millisReceptor"
+    ];
+
+    const filas = [];
+
+    for (let id = 1; id <= 3; id++) {
+      const item = sensoresActuales[id];
+
+      if (item) {
+        filas.push([
+          id,
+          item.temperatura ?? "",
+          item.humedad ?? "",
+          item.presion_hPa ?? "",
+          item.gas_kohms ?? "",
+          item.contador ?? "",
+          obtenerFechaTexto(item),
+          item.millisEmisor ?? "",
+          item.millisReceptor ?? ""
+        ]);
+      }
+    }
+
+    return crearCSV(encabezados, filas);
+  }
+
+  function crearCSV(encabezados, filas) {
+    const separador = ";";
+
+    const escapar = (valor) => {
+      if (valor === null || valor === undefined) return "";
+
+      let texto = String(valor);
+      texto = texto.replace(/"/g, '""');
+
+      if (
+        texto.includes(separador) ||
+        texto.includes("\n") ||
+        texto.includes("\r") ||
+        texto.includes('"')
+      ) {
+        texto = `"${texto}"`;
+      }
+
+      return texto;
+    };
+
+    const lineas = [];
+    lineas.push(encabezados.map(escapar).join(separador));
+
+    filas.forEach(fila => {
+      lineas.push(fila.map(escapar).join(separador));
+    });
+
+    return lineas.join("\n");
+  }
+
+  function descargarCSV(nombreArchivo, contenidoCSV) {
+    const bom = "\uFEFF";
+    const blob = new Blob([bom + contenidoCSV], {
+      type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+
+    enlace.href = url;
+    enlace.download = nombreArchivo;
+    document.body.appendChild(enlace);
+    enlace.click();
+
+    document.body.removeChild(enlace);
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById("btnDescargarHistorial").addEventListener("click", () => {
+    if (datosHistorialGlobal.length === 0) {
+      alert("No hay datos históricos para descargar.");
+      return;
+    }
+
+    const csv = convertirHistorialCSV();
+    descargarCSV("historial_bme680_" + obtenerFechaArchivo() + ".csv", csv);
+  });
+
+  document.getElementById("btnDescargarActuales").addEventListener("click", () => {
+    const hayDatos = Object.values(sensoresActuales).some(item => item !== null);
+
+    if (!hayDatos) {
+      alert("No hay datos actuales para descargar.");
+      return;
+    }
+
+    const csv = convertirActualesCSV();
+    descargarCSV("datos_actuales_bme680_" + obtenerFechaArchivo() + ".csv", csv);
   });
 </script>
 
