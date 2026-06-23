@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Monitoreo BME680 - ESP32 Firebase</title>
+  <title>Dashboard BME680 - ESP32 Firebase</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <style>
@@ -17,12 +17,12 @@
       background: linear-gradient(135deg, #003366, #0066cc);
       color: white;
       text-align: center;
-      padding: 26px;
+      padding: 28px;
     }
 
     header h1 {
       margin: 0;
-      font-size: 28px;
+      font-size: 30px;
     }
 
     header p {
@@ -32,31 +32,39 @@
 
     .contenedor {
       width: 94%;
-      max-width: 1350px;
+      max-width: 1400px;
       margin: 25px auto;
     }
 
-    .estado-general {
-      background: white;
-      padding: 15px;
-      border-radius: 12px;
-      margin-bottom: 22px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
-      font-size: 17px;
-    }
-
-    .pipeline {
+    .estado-general,
+    .pipeline,
+    .heatmap-section,
+    .alertas-section,
+    .historial,
+    .acciones,
+    .kpi-sensores {
       background: white;
       border-radius: 16px;
       padding: 22px;
       margin-bottom: 25px;
       box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+    }
+
+    .estado-general {
+      font-size: 17px;
+    }
+
+    .pipeline {
       border-top: 8px solid #003366;
     }
 
-    .pipeline h2 {
-      text-align: center;
+    .pipeline h2,
+    .heatmap-section h2,
+    .alertas-section h2,
+    .historial h2,
+    .kpi-sensores h2 {
       color: #003366;
+      text-align: center;
       margin-top: 0;
     }
 
@@ -126,11 +134,6 @@
     }
 
     .acciones {
-      background: white;
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 25px;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.15);
       display: flex;
       gap: 14px;
       flex-wrap: wrap;
@@ -165,6 +168,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 22px;
+      margin-bottom: 25px;
     }
 
     .card {
@@ -211,19 +215,80 @@
       font-weight: bold;
     }
 
-    .kpi-sensores {
-      margin-top: 25px;
-      background: white;
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.15);
-      border-top: 8px solid #0066cc;
+    .heatmap-wrapper {
+      overflow-x: auto;
     }
 
-    .kpi-sensores h2 {
+    .heatmap-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 8px;
+      min-width: 850px;
+    }
+
+    .heatmap-table th {
+      background: #003366;
+      color: white;
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    .heatmap-table td {
+      padding: 14px;
       text-align: center;
-      color: #003366;
-      margin-top: 0;
+      border-radius: 12px;
+      font-weight: bold;
+      min-width: 140px;
+    }
+
+    .heat-value {
+      font-size: 20px;
+      display: block;
+    }
+
+    .heat-label {
+      font-size: 12px;
+      display: block;
+      margin-top: 5px;
+    }
+
+    .heat-ok {
+      background: #d8f5df;
+      color: #0b6b35;
+      border: 2px solid #0b6b35;
+    }
+
+    .heat-warning {
+      background: #fff0c2;
+      color: #9a6500;
+      border: 2px solid #d48a00;
+    }
+
+    .heat-danger {
+      background: #ffd4d4;
+      color: #a30000;
+      border: 2px solid #d90000;
+    }
+
+    .heat-empty {
+      background: #e8e8e8;
+      color: #777;
+      border: 2px solid #bbb;
+    }
+
+    .leyenda {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 15px;
+    }
+
+    .leyenda span {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: bold;
     }
 
     .sensor-kpi-grid {
@@ -285,42 +350,41 @@
       color: #666;
     }
 
-    .semaforo-verde {
-      color: green;
+    .alertas-lista {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .alerta {
+      border-radius: 12px;
+      padding: 14px;
       font-weight: bold;
     }
 
-    .semaforo-amarillo {
-      color: #d48a00;
-      font-weight: bold;
+    .alerta-ok {
+      background: #d8f5df;
+      color: #0b6b35;
+      border-left: 8px solid #0b6b35;
     }
 
-    .semaforo-rojo {
-      color: red;
-      font-weight: bold;
+    .alerta-warning {
+      background: #fff0c2;
+      color: #9a6500;
+      border-left: 8px solid #d48a00;
     }
 
-    .historial {
-      margin-top: 25px;
-      background: white;
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.15);
-      border-top: 8px solid #003366;
-      overflow-x: auto;
-    }
-
-    .historial h2 {
-      color: #003366;
-      margin-top: 0;
-      text-align: center;
+    .alerta-danger {
+      background: #ffd4d4;
+      color: #a30000;
+      border-left: 8px solid #d90000;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 14px;
-      min-width: 850px;
+      min-width: 900px;
     }
 
     th {
@@ -339,6 +403,11 @@
       background: #f4f7fb;
     }
 
+    .historial {
+      overflow-x: auto;
+      border-top: 8px solid #003366;
+    }
+
     footer {
       text-align: center;
       color: #555;
@@ -351,8 +420,8 @@
 <body>
 
 <header>
-  <h1>Monitoreo Ambiental BME680 con ESP32</h1>
-  <p>ESP-NOW + Firebase Firestore + Dashboard Web con KPI y descarga CSV</p>
+  <h1>Dashboard Ambiental BME680 con ESP32</h1>
+  <p>Pipeline IoT + KPI por sensor + Mapa de calor + Firestore + CSV</p>
 </header>
 
 <div class="contenedor">
@@ -363,43 +432,43 @@
   </div>
 
   <section class="pipeline">
-    <h2>Pipeline del Sistema IoT</h2>
+    <h2>Pipeline Profesional del Sistema IoT</h2>
 
     <div class="pipeline-grid">
       <div class="pipeline-step">
         <div class="icono">🌡️</div>
-        <h3>BME680</h3>
-        <p>Captura temperatura, humedad, presión y gas.</p>
+        <h3>Captura</h3>
+        <p>BME680 mide temperatura, humedad, presión y gas.</p>
       </div>
 
       <div class="pipeline-step">
         <div class="icono">📡</div>
-        <h3>ESP32 Emisores</h3>
-        <p>Tres nodos transmiten datos ambientales.</p>
+        <h3>Emisión</h3>
+        <p>Tres ESP32 emisores envían datos por ESP-NOW.</p>
       </div>
 
       <div class="pipeline-step">
         <div class="icono">🔁</div>
-        <h3>ESP-NOW</h3>
-        <p>Comunicación inalámbrica entre ESP32.</p>
+        <h3>Transmisión</h3>
+        <p>Comunicación directa entre nodos ESP32.</p>
       </div>
 
       <div class="pipeline-step">
         <div class="icono">🛰️</div>
-        <h3>ESP32 Receptor</h3>
-        <p>Centraliza y envía la información.</p>
+        <h3>Gateway</h3>
+        <p>ESP32 receptor centraliza y estructura datos.</p>
       </div>
 
       <div class="pipeline-step">
         <div class="icono">☁️</div>
-        <h3>Firestore</h3>
-        <p>Guarda datos actuales e históricos.</p>
+        <h3>Almacenamiento</h3>
+        <p>Firestore guarda datos actuales e históricos.</p>
       </div>
 
       <div class="pipeline-step">
         <div class="icono">📊</div>
-        <h3>Dashboard</h3>
-        <p>Visualiza KPI, historial y descarga CSV.</p>
+        <h3>Analítica</h3>
+        <p>Dashboard calcula KPI, alertas y mapa de calor.</p>
       </div>
     </div>
   </section>
@@ -447,6 +516,43 @@
     <button class="btn btn-secundario" id="btnDescargarActuales">Descargar datos actuales CSV</button>
   </section>
 
+  <section class="heatmap-section">
+    <h2>Mapa de Calor Ambiental por Sensor</h2>
+
+    <div class="heatmap-wrapper">
+      <table class="heatmap-table">
+        <thead>
+          <tr>
+            <th>Sensor</th>
+            <th>Temperatura</th>
+            <th>Humedad</th>
+            <th>Presión</th>
+            <th>Gas BME680</th>
+          </tr>
+        </thead>
+        <tbody id="tablaHeatmap">
+          <tr>
+            <td colspan="5">Esperando datos...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="leyenda">
+      <span class="heat-ok">Normal / Estable</span>
+      <span class="heat-warning">Atención</span>
+      <span class="heat-danger">Crítico</span>
+      <span class="heat-empty">Sin datos</span>
+    </div>
+  </section>
+
+  <section class="alertas-section">
+    <h2>Alertas y Lectura Rápida</h2>
+    <div id="panelAlertas" class="alertas-lista">
+      <div class="alerta alerta-warning">Esperando datos para generar alertas.</div>
+    </div>
+  </section>
+
   <div class="grid">
     <div class="card">
       <h2>Sensor 1</h2>
@@ -484,7 +590,6 @@
 
   <section class="kpi-sensores">
     <h2>KPI Profesionales por Sensor</h2>
-
     <div id="kpiPorSensor" class="sensor-kpi-grid">
       <div class="sensor-kpi-card">
         <h3>Cargando KPI...</h3>
@@ -493,7 +598,7 @@
   </section>
 
   <div class="historial">
-    <h2>Datos recibidos seguidos</h2>
+    <h2>Datos Recibidos Seguidos</h2>
 
     <table>
       <thead>
@@ -580,7 +685,6 @@
       .filter(valor => valor !== undefined && valor !== null && !isNaN(valor));
 
     if (valores.length === 0) return null;
-
     return Math.min(...valores);
   }
 
@@ -590,7 +694,6 @@
       .filter(valor => valor !== undefined && valor !== null && !isNaN(valor));
 
     if (valores.length === 0) return null;
-
     return Math.max(...valores);
   }
 
@@ -615,59 +718,67 @@
   }
 
   function clasificarTemperatura(valor) {
-    if (valor === undefined || valor === null) return ["Sin dato", "semaforo-amarillo"];
+    if (valor === undefined || valor === null) {
+      return { texto: "Sin dato", clase: "heat-empty", nivel: 0 };
+    }
 
     if (valor >= 18 && valor <= 30) {
-      return ["Normal", "semaforo-verde"];
+      return { texto: "Normal", clase: "heat-ok", nivel: 1 };
     }
 
     if ((valor >= 15 && valor < 18) || (valor > 30 && valor <= 34)) {
-      return ["Atención", "semaforo-amarillo"];
+      return { texto: "Atención", clase: "heat-warning", nivel: 2 };
     }
 
-    return ["Crítico", "semaforo-rojo"];
+    return { texto: "Crítico", clase: "heat-danger", nivel: 3 };
   }
 
   function clasificarHumedad(valor) {
-    if (valor === undefined || valor === null) return ["Sin dato", "semaforo-amarillo"];
+    if (valor === undefined || valor === null) {
+      return { texto: "Sin dato", clase: "heat-empty", nivel: 0 };
+    }
 
     if (valor >= 30 && valor <= 70) {
-      return ["Normal", "semaforo-verde"];
+      return { texto: "Normal", clase: "heat-ok", nivel: 1 };
     }
 
     if ((valor >= 20 && valor < 30) || (valor > 70 && valor <= 80)) {
-      return ["Atención", "semaforo-amarillo"];
+      return { texto: "Atención", clase: "heat-warning", nivel: 2 };
     }
 
-    return ["Crítico", "semaforo-rojo"];
+    return { texto: "Crítico", clase: "heat-danger", nivel: 3 };
   }
 
   function clasificarPresion(valor) {
-    if (valor === undefined || valor === null) return ["Sin dato", "semaforo-amarillo"];
+    if (valor === undefined || valor === null) {
+      return { texto: "Sin dato", clase: "heat-empty", nivel: 0 };
+    }
 
     if (valor >= 700 && valor <= 800) {
-      return ["Esperada en altura", "semaforo-verde"];
+      return { texto: "Esperada en altura", clase: "heat-ok", nivel: 1 };
     }
 
     if ((valor >= 650 && valor < 700) || (valor > 800 && valor <= 850)) {
-      return ["Revisar", "semaforo-amarillo"];
+      return { texto: "Revisar", clase: "heat-warning", nivel: 2 };
     }
 
-    return ["Fuera de rango", "semaforo-rojo"];
+    return { texto: "Fuera de rango", clase: "heat-danger", nivel: 3 };
   }
 
   function clasificarGas(valor) {
-    if (valor === undefined || valor === null) return ["Sin dato", "semaforo-amarillo"];
+    if (valor === undefined || valor === null) {
+      return { texto: "Sin dato", clase: "heat-empty", nivel: 0 };
+    }
 
     if (valor >= 50) {
-      return ["Aire estable", "semaforo-verde"];
+      return { texto: "Aire estable", clase: "heat-ok", nivel: 1 };
     }
 
     if (valor >= 20 && valor < 50) {
-      return ["Atención", "semaforo-amarillo"];
+      return { texto: "Atención", clase: "heat-warning", nivel: 2 };
     }
 
-    return ["Aire cargado", "semaforo-rojo"];
+    return { texto: "Aire cargado", clase: "heat-danger", nivel: 3 };
   }
 
   function actualizarKpiSensores() {
@@ -699,14 +810,9 @@
     const humProm = calcularPromedio(datosHistorial, "humedad");
     const gasProm = calcularPromedio(datosHistorial, "gas_kohms");
 
-    document.getElementById("kpiTempProm").innerText =
-      formatoNumero(tempProm) + " °C";
-
-    document.getElementById("kpiHumProm").innerText =
-      formatoNumero(humProm) + " %";
-
-    document.getElementById("kpiGasProm").innerText =
-      formatoNumero(gasProm) + " KΩ";
+    document.getElementById("kpiTempProm").innerText = formatoNumero(tempProm) + " °C";
+    document.getElementById("kpiHumProm").innerText = formatoNumero(humProm) + " %";
+    document.getElementById("kpiGasProm").innerText = formatoNumero(gasProm) + " KΩ";
 
     const ultimo = datosHistorial[0];
 
@@ -715,6 +821,118 @@
         ultimo.fecha.toDate().toLocaleTimeString();
     } else {
       document.getElementById("kpiUltimaActualizacion").innerText = "Sin fecha";
+    }
+  }
+
+  function actualizarHeatmap() {
+    const tabla = document.getElementById("tablaHeatmap");
+    tabla.innerHTML = "";
+
+    for (let id = 1; id <= 3; id++) {
+      const sensor = sensoresActuales[id];
+
+      if (!sensor) {
+        tabla.innerHTML += `
+          <tr>
+            <td><strong>Sensor ${id}</strong></td>
+            <td class="heat-empty"><span class="heat-value">--</span><span class="heat-label">Sin dato</span></td>
+            <td class="heat-empty"><span class="heat-value">--</span><span class="heat-label">Sin dato</span></td>
+            <td class="heat-empty"><span class="heat-value">--</span><span class="heat-label">Sin dato</span></td>
+            <td class="heat-empty"><span class="heat-value">--</span><span class="heat-label">Sin dato</span></td>
+          </tr>
+        `;
+        continue;
+      }
+
+      const temp = clasificarTemperatura(sensor.temperatura);
+      const hum = clasificarHumedad(sensor.humedad);
+      const pres = clasificarPresion(sensor.presion_hPa);
+      const gas = clasificarGas(sensor.gas_kohms);
+
+      tabla.innerHTML += `
+        <tr>
+          <td><strong>Sensor ${id}</strong></td>
+
+          <td class="${temp.clase}">
+            <span class="heat-value">${formatoNumero(sensor.temperatura)} °C</span>
+            <span class="heat-label">${temp.texto}</span>
+          </td>
+
+          <td class="${hum.clase}">
+            <span class="heat-value">${formatoNumero(sensor.humedad)} %</span>
+            <span class="heat-label">${hum.texto}</span>
+          </td>
+
+          <td class="${pres.clase}">
+            <span class="heat-value">${formatoNumero(sensor.presion_hPa)} hPa</span>
+            <span class="heat-label">${pres.texto}</span>
+          </td>
+
+          <td class="${gas.clase}">
+            <span class="heat-value">${formatoNumero(sensor.gas_kohms)} KΩ</span>
+            <span class="heat-label">${gas.texto}</span>
+          </td>
+        </tr>
+      `;
+    }
+  }
+
+  function actualizarPanelAlertas() {
+    const panel = document.getElementById("panelAlertas");
+    panel.innerHTML = "";
+
+    let hayAlertas = false;
+
+    for (let id = 1; id <= 3; id++) {
+      const sensor = sensoresActuales[id];
+
+      if (!sensor) {
+        panel.innerHTML += `
+          <div class="alerta alerta-warning">
+            Sensor ${id}: esperando datos.
+          </div>
+        `;
+        hayAlertas = true;
+        continue;
+      }
+
+      const temp = clasificarTemperatura(sensor.temperatura);
+      const hum = clasificarHumedad(sensor.humedad);
+      const pres = clasificarPresion(sensor.presion_hPa);
+      const gas = clasificarGas(sensor.gas_kohms);
+
+      const variables = [
+        { nombre: "Temperatura", info: temp, valor: formatoNumero(sensor.temperatura) + " °C" },
+        { nombre: "Humedad", info: hum, valor: formatoNumero(sensor.humedad) + " %" },
+        { nombre: "Presión", info: pres, valor: formatoNumero(sensor.presion_hPa) + " hPa" },
+        { nombre: "Gas", info: gas, valor: formatoNumero(sensor.gas_kohms) + " KΩ" }
+      ];
+
+      variables.forEach(v => {
+        if (v.info.nivel === 3) {
+          panel.innerHTML += `
+            <div class="alerta alerta-danger">
+              Sensor ${id}: ${v.nombre} en estado crítico (${v.valor}) - ${v.info.texto}.
+            </div>
+          `;
+          hayAlertas = true;
+        } else if (v.info.nivel === 2) {
+          panel.innerHTML += `
+            <div class="alerta alerta-warning">
+              Sensor ${id}: ${v.nombre} requiere atención (${v.valor}) - ${v.info.texto}.
+            </div>
+          `;
+          hayAlertas = true;
+        }
+      });
+    }
+
+    if (!hayAlertas) {
+      panel.innerHTML = `
+        <div class="alerta alerta-ok">
+          Todos los sensores con datos se encuentran dentro de rangos normales o esperados.
+        </div>
+      `;
     }
   }
 
@@ -766,10 +984,10 @@
       const gasMin = calcularMinimo(registrosSensor, "gas_kohms");
       const gasMax = calcularMaximo(registrosSensor, "gas_kohms");
 
-      const [estadoTemp, claseTemp] = clasificarTemperatura(actual.temperatura);
-      const [estadoHum, claseHum] = clasificarHumedad(actual.humedad);
-      const [estadoPres, clasePres] = clasificarPresion(actual.presion_hPa);
-      const [estadoGas, claseGas] = clasificarGas(actual.gas_kohms);
+      const temp = clasificarTemperatura(actual.temperatura);
+      const hum = clasificarHumedad(actual.humedad);
+      const pres = clasificarPresion(actual.presion_hPa);
+      const gas = clasificarGas(actual.gas_kohms);
 
       contenedor.innerHTML += `
         <div class="sensor-kpi-card">
@@ -785,8 +1003,7 @@
               <h4>Temperatura actual</h4>
               <div class="numero">${formatoNumero(actual.temperatura)} °C</div>
               <div class="detalle">
-                <span class="${claseTemp}">${estadoTemp}</span>
-                | Prom: ${formatoNumero(tempProm)} °C
+                ${temp.texto} | Prom: ${formatoNumero(tempProm)} °C
                 | Min: ${formatoNumero(tempMin)}
                 | Max: ${formatoNumero(tempMax)}
               </div>
@@ -796,8 +1013,7 @@
               <h4>Humedad actual</h4>
               <div class="numero">${formatoNumero(actual.humedad)} %</div>
               <div class="detalle">
-                <span class="${claseHum}">${estadoHum}</span>
-                | Prom: ${formatoNumero(humProm)} %
+                ${hum.texto} | Prom: ${formatoNumero(humProm)} %
                 | Min: ${formatoNumero(humMin)}
                 | Max: ${formatoNumero(humMax)}
               </div>
@@ -807,8 +1023,7 @@
               <h4>Presión actual</h4>
               <div class="numero">${formatoNumero(actual.presion_hPa)} hPa</div>
               <div class="detalle">
-                <span class="${clasePres}">${estadoPres}</span>
-                | Prom: ${formatoNumero(presProm)} hPa
+                ${pres.texto} | Prom: ${formatoNumero(presProm)} hPa
               </div>
             </div>
 
@@ -816,8 +1031,7 @@
               <h4>Gas BME680</h4>
               <div class="numero">${formatoNumero(actual.gas_kohms)} KΩ</div>
               <div class="detalle">
-                <span class="${claseGas}">${estadoGas}</span>
-                | Prom: ${formatoNumero(gasProm)} KΩ
+                ${gas.texto} | Prom: ${formatoNumero(gasProm)} KΩ
                 | Min: ${formatoNumero(gasMin)}
                 | Max: ${formatoNumero(gasMax)}
               </div>
@@ -832,7 +1046,7 @@
             <div class="kpi-mini">
               <h4>Última actualización</h4>
               <div class="numero" style="font-size:16px;">${obtenerFechaTexto(actual)}</div>
-              <div class="detalle">Último dato recibido por Firestore</div>
+              <div class="detalle">Último dato recibido</div>
             </div>
 
           </div>
@@ -851,6 +1065,8 @@
         sensoresActuales[id] = data;
 
         actualizarKpiSensores();
+        actualizarHeatmap();
+        actualizarPanelAlertas();
         actualizarKpiPorSensor(datosHistorialGlobal);
 
         document.getElementById("estado" + id).innerText = "Online";
@@ -877,6 +1093,8 @@
         sensoresActuales[id] = null;
 
         actualizarKpiSensores();
+        actualizarHeatmap();
+        actualizarPanelAlertas();
         actualizarKpiPorSensor(datosHistorialGlobal);
 
         document.getElementById("estado" + id).innerText = "Sin datos";
@@ -960,78 +1178,6 @@
     document.getElementById("estadoFirebase").className = "offline";
   });
 
-  function convertirHistorialCSV() {
-    const encabezados = [
-      "idDocumento",
-      "sensorId",
-      "temperatura_C",
-      "humedad_pct",
-      "presion_hPa",
-      "gas_kohms",
-      "contador",
-      "fecha",
-      "fechaMillis",
-      "millisEmisor",
-      "millisReceptor"
-    ];
-
-    const filas = datosHistorialGlobal.map(item => {
-      const fechaTexto = obtenerFechaTexto(item);
-
-      return [
-        item.idDocumento ?? "",
-        item.sensorId ?? "",
-        item.temperatura ?? "",
-        item.humedad ?? "",
-        item.presion_hPa ?? "",
-        item.gas_kohms ?? "",
-        item.contador ?? "",
-        fechaTexto,
-        item.fechaMillis ?? "",
-        item.millisEmisor ?? "",
-        item.millisReceptor ?? ""
-      ];
-    });
-
-    return crearCSV(encabezados, filas);
-  }
-
-  function convertirActualesCSV() {
-    const encabezados = [
-      "sensorId",
-      "temperatura_C",
-      "humedad_pct",
-      "presion_hPa",
-      "gas_kohms",
-      "contador",
-      "fecha",
-      "millisEmisor",
-      "millisReceptor"
-    ];
-
-    const filas = [];
-
-    for (let id = 1; id <= 3; id++) {
-      const item = sensoresActuales[id];
-
-      if (item) {
-        filas.push([
-          id,
-          item.temperatura ?? "",
-          item.humedad ?? "",
-          item.presion_hPa ?? "",
-          item.gas_kohms ?? "",
-          item.contador ?? "",
-          obtenerFechaTexto(item),
-          item.millisEmisor ?? "",
-          item.millisReceptor ?? ""
-        ]);
-      }
-    }
-
-    return crearCSV(encabezados, filas);
-  }
-
   function crearCSV(encabezados, filas) {
     const separador = ";";
 
@@ -1081,6 +1227,88 @@
     URL.revokeObjectURL(url);
   }
 
+  function obtenerFechaArchivo() {
+    const ahora = new Date();
+    const y = ahora.getFullYear();
+    const m = String(ahora.getMonth() + 1).padStart(2, "0");
+    const d = String(ahora.getDate()).padStart(2, "0");
+    const h = String(ahora.getHours()).padStart(2, "0");
+    const min = String(ahora.getMinutes()).padStart(2, "0");
+    const s = String(ahora.getSeconds()).padStart(2, "0");
+
+    return `${y}${m}${d}_${h}${min}${s}`;
+  }
+
+  function convertirHistorialCSV() {
+    const encabezados = [
+      "idDocumento",
+      "sensorId",
+      "temperatura_C",
+      "humedad_pct",
+      "presion_hPa",
+      "gas_kohms",
+      "contador",
+      "fecha",
+      "fechaMillis",
+      "millisEmisor",
+      "millisReceptor"
+    ];
+
+    const filas = datosHistorialGlobal.map(item => {
+      return [
+        item.idDocumento ?? "",
+        item.sensorId ?? "",
+        item.temperatura ?? "",
+        item.humedad ?? "",
+        item.presion_hPa ?? "",
+        item.gas_kohms ?? "",
+        item.contador ?? "",
+        obtenerFechaTexto(item),
+        item.fechaMillis ?? "",
+        item.millisEmisor ?? "",
+        item.millisReceptor ?? ""
+      ];
+    });
+
+    return crearCSV(encabezados, filas);
+  }
+
+  function convertirActualesCSV() {
+    const encabezados = [
+      "sensorId",
+      "temperatura_C",
+      "humedad_pct",
+      "presion_hPa",
+      "gas_kohms",
+      "contador",
+      "fecha",
+      "millisEmisor",
+      "millisReceptor"
+    ];
+
+    const filas = [];
+
+    for (let id = 1; id <= 3; id++) {
+      const item = sensoresActuales[id];
+
+      if (item) {
+        filas.push([
+          id,
+          item.temperatura ?? "",
+          item.humedad ?? "",
+          item.presion_hPa ?? "",
+          item.gas_kohms ?? "",
+          item.contador ?? "",
+          obtenerFechaTexto(item),
+          item.millisEmisor ?? "",
+          item.millisReceptor ?? ""
+        ]);
+      }
+    }
+
+    return crearCSV(encabezados, filas);
+  }
+
   document.getElementById("btnDescargarHistorial").addEventListener("click", () => {
     if (datosHistorialGlobal.length === 0) {
       alert("No hay datos históricos para descargar.");
@@ -1102,6 +1330,9 @@
     const csv = convertirActualesCSV();
     descargarCSV("datos_actuales_bme680_" + obtenerFechaArchivo() + ".csv", csv);
   });
+
+  actualizarHeatmap();
+  actualizarPanelAlertas();
 </script>
 
 </body>
